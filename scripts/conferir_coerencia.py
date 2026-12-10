@@ -28,6 +28,12 @@ Uso:
   python3 conferir_coerencia.py --file planilha.xlsx              # arquivo custom
   python3 conferir_coerencia.py --aba "OUTRA ABA"                 # aba custom
   python3 conferir_coerencia.py --file p.xlsx --aba "MINHA ABA"  # ambos
+  python3 conferir_coerencia.py --col-estado "Situacao"           # nome de coluna custom
+
+As colunas sao localizadas pelo NOME no cabecalho (linha 1), nao pela posicao:
+inserir ou remover colunas na planilha nao desloca a leitura. Se alguma coluna
+esperada nao for encontrada, o script lista as colunas disponiveis e sai com 2.
+Opcoes: --col-numero --col-item --col-dono --col-estado --col-depende.
 
 Saida: lista de divergencias e codigo de saida 1, ou "coerente" e 0.
 """
@@ -35,6 +41,7 @@ Saida: lista de divergencias e codigo de saida 1, ou "coerente" e 0.
 import argparse
 import os
 import sys
+import unicodedata
 
 import openpyxl
 
@@ -56,6 +63,21 @@ parser.add_argument(
     default=DEFAULT_ABA,
     metavar="NOME_DA_ABA",
     help="Nome da aba dentro do arquivo (padrao: '%(default)s')")
+# Nomes esperados no cabecalho (comparacao sem acento, caixa ou pontuacao).
+# Sobrescreva com --col-* sem editar o script.
+COLUNAS_PADRAO = {
+    "numero":  "Nº",
+    "item":    "ITEM",
+    "dono":    "Responsavel",
+    "estado":  "Estado",
+    "depende": "Depende de",
+}
+for _chave, _padrao in COLUNAS_PADRAO.items():
+    parser.add_argument(
+        "--col-" + _chave,
+        default=_padrao,
+        metavar="NOME",
+        help="Nome da coluna '{}' no cabecalho (padrao: '%(default)s')".format(_chave))
 args = parser.parse_args()
 
 ORIGEM = args.file
@@ -93,9 +115,48 @@ if ABA not in wb.sheetnames:
 ws = wb[ABA]
 
 # --------------------------------------------------------------------------- #
-# Colunas da aba (1-based): Nº | DATA | HORA | ITEM | Responsavel | Estado | Prioridade | Depende de
+# Colunas localizadas pelo nome no cabecalho (linha 1), nunca por posicao fixa
 # --------------------------------------------------------------------------- #
-COL_NUMERO, COL_ITEM, COL_DONO, COL_ESTADO, COL_DEPENDE = 1, 4, 5, 6, 8
+def _norm(txt):
+    """Minusculo, sem acento e sem espacos/pontuacao: 'Nº' -> 'n', 'Depende de' -> 'dependede'."""
+    if txt is None:
+        return ""
+    base = unicodedata.normalize("NFKD", str(txt))
+    base = "".join(c for c in base if not unicodedata.combining(c))
+    base = base.replace("\u00ba", "").replace("\u00b0", "")
+    return "".join(c for c in base.lower() if c.isalnum())
+
+cabecalho = [ws.cell(1, c).value for c in range(1, ws.max_column + 1)]
+posicao = {}
+for _i, _nome in enumerate(cabecalho, start=1):
+    posicao.setdefault(_norm(_nome), _i)
+
+COLUNAS = {}
+ausentes = []
+for _chave in COLUNAS_PADRAO:
+    _esperado = getattr(args, "col_" + _chave)
+    _pos = posicao.get(_norm(_esperado))
+    if _pos is None:
+        ausentes.append((_chave, _esperado))
+    else:
+        COLUNAS[_chave] = _pos
+
+if ausentes:
+    print("ERRO: coluna(s) obrigatoria(s) nao encontrada(s) no cabecalho da aba '{}':".format(ABA))
+    for _chave, _esperado in ausentes:
+        print("    - '{}' (para {}; use --col-{} para outro nome)".format(_esperado, _chave, _chave))
+    print()
+    print("  Colunas disponiveis na linha 1:")
+    for _i, _nome in enumerate(cabecalho, start=1):
+        if _nome not in (None, ""):
+            print("    {:>2}. {}".format(_i, _nome))
+    sys.exit(2)
+
+COL_NUMERO = COLUNAS["numero"]
+COL_ITEM = COLUNAS["item"]
+COL_DONO = COLUNAS["dono"]
+COL_ESTADO = COLUNAS["estado"]
+COL_DEPENDE = COLUNAS["depende"]
 PRIMEIRA_LINHA = 2   # linha 1 e o cabecalho
 
 # Ultima linha descoberta, nao escrita a mao: com limite fixo a fila cresce
