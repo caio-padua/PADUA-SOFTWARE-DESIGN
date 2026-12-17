@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "as_of": "2026-12-17",
+  "classification": "índice público — não contém inventário operacional privado",
+  "owner": "caio-padua",
+  "protocol": "INTEGRATION_PROTOCOL.md",
+  "authoritative_map": {
+    "repository": "caio-padua/padua-segundo-cerebro",
+    "path": "ECOSYSTEM_MAP.json",
+    "ref": "main",
+    "access": "GitHub autorizado; ler revisão atual; não copiar para áreas públicas",
+    "reason": "Separar cartilha pública de metadados operacionais privados."
+  },
+  "inventory_counts": {
+    "lovable_projects": 28,
+    "github_repositories": 25,
+    "replit_apps": 12,
+    "lovable_commit_matches": 11
+  },
+  "public_systems": [
+    {
+      "name": "PAXMED",
+      "domain": "paxmed.com.br"
+    },
+    {
+      "name": "PAXCARE",
+      "domain": "paxcare.com.br"
+    }
+  ],
+  "instructions": "Resolva o nome do sistema no catálogo autorizado. Nunca adivinhe URL, branch, API ou tenant. Domínios informados não indicam DNS verificado. Não contém contratos privados nem credenciais."
+}
