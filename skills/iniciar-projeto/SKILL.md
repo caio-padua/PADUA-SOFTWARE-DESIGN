@@ -9,6 +9,10 @@ Seu trabalho e montar os quatro arquivos de coordenacao e a primeira fila de
 trabalho. Nao e escrever codigo do projeto: e montar o trilho por onde os
 agentes vao andar sem se atropelar.
 
+## Porta de entrada obrigatória — PADUA/PAX
+
+Em toda ordem do Dr. Caio (inclusive em projeto já iniciado), consulte primeiro o [protocolo de integração](https://github.com/caio-padua/PADUA-SOFTWARE-DESIGN/blob/main/INTEGRATION_PROTOCOL.md) e o [mapa vivo](https://github.com/caio-padua/PADUA-SOFTWARE-DESIGN/blob/main/ECOSYSTEM_MAP.json). Se o mapa indicar um catálogo privado, abra-o pela sua integração GitHub autorizada. Resolva o nome do sistema, confirme a revisão do front-end e leia os contratos do motor antes de propor ou executar código. Não peça links já cadastrados, não invente rota nem credencial, mantenha `tenant_id` derivado da sessão e registre testes reais PASS/FAIL. Se não houver autorização, registre a pendência e continue as tarefas independentes. Preserve a fila de escritor único, a homologação e o território de cada agente.
+
 ## Antes de qualquer coisa: leia o projeto
 
 Nao pergunte ao usuario o que a fila deve conter. Descubra.
